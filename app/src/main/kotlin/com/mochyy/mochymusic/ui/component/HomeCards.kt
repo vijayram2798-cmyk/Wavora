@@ -1,4 +1,4 @@
-// HomeCards.kt
+⁶// HomeCards.kt
 
 package com.mochyy.mochymusic.ui.component
 
@@ -518,8 +518,14 @@ fun HomeSectionBones(modifier: Modifier = Modifier) {
         }
     }
 }
+private val HopInCardBg = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF202B45),
+        Color(0xFF121B30),
+        Color(0xFF19243B),
+    )
+)
 
-private val HopInCardBg = Color(0xFF1A1A1C)
 val HopInCardHeight = 60.dp
 
 // compact horizontal pill card used in the hop in 2x2 speed-dial grid at the top of home
