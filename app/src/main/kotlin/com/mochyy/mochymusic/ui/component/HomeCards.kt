@@ -1,4 +1,4 @@
-⁶// HomeCards.kt
+// HomeCards.kt
 
 package com.mochyy.mochymusic.ui.component
 
