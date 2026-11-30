@@ -8,6 +8,7 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -27,7 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
-        import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -184,7 +186,33 @@ fun PlayerTransportRow(
         Row(
             horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                // WAVORA glass transport: a translucent, softly lit capsule behind the controls.
+                // Keep the existing buttons, gestures, and player actions unchanged.
+                .clip(RoundedCornerShape(38.dp))
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.16f),
+                            Color.White.copy(alpha = 0.055f),
+                            Color.White.copy(alpha = 0.10f),
+                        )
+                    ),
+                    shape = RoundedCornerShape(38.dp),
+                )
+                .border(
+                    width = 1.dp,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.34f),
+                            Color.White.copy(alpha = 0.08f),
+                            Color.White.copy(alpha = 0.22f),
+                        )
+                    ),
+                    shape = RoundedCornerShape(38.dp),
+                )
+                .padding(horizontal = 8.dp, vertical = 10.dp)
         ) {
             AnimatedPressScaleSkipButton(
                 icon = R.drawable.avd_skip_previous,
@@ -233,7 +261,6 @@ fun PlayerTransportRow(
         }
     }
 }
-
 @OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
 internal fun AnimatedPressScaleSkipButton(
