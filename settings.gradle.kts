@@ -1,5 +1,13 @@
 @file:Suppress("UnstableApiUsage")
 
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
@@ -17,6 +25,7 @@ dependencyResolutionManagement {
 // }
 
 rootProject.name = "mochy"
+
 include(":app")
 include(":providers:canvas")
 include(":providers:innertube")
@@ -35,15 +44,14 @@ include(":providers:musixmatch")
 include(":providers:genius")
 include(":providers:wikipedia")
 
-// source modules built into mochy, the api every module is written against, and the bridge to a module that brings its own code in a zip
+// Source modules
 include(":modules:api")
 include(":modules:bridge")
 include(":modules:applemusic")
 include(":modules:monochrome")
 include(":modules:jiosaavn")
 
-
-// local newpipe extractor
+// Local NewPipe extractor
 //includeBuild("../NewPipeExtractor") {
 //    dependencySubstitution {
 //        substitute(module("com.github.teamnewpipe:NewPipeExtractor")).using(project(":extractor"))
