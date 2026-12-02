@@ -7,6 +7,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -122,31 +124,64 @@ fun FlagshipTransportRow(
         val fiveOuterTouch = minOf(if (compact) 40.dp else 56.dp, maxWidth * 0.145f).coerceAtLeast(32.dp)
         when (layout) {
             FlagshipTransportLayout.THREE -> {
-                SlotRow(ThreeCentres) {
-                    SkipButton(
-                        shapes = shapes, unit = unit, backwards = true,
-                        enabled = transportState.canSkipPrevious,
-                        onClick = playerConnection::seekToPrevious,
-                        onHoldStart = { holdSpeed.start(HoldSlowFactor) },
-                        onHoldEnd = holdSpeed::end,
-                        holdLabel = "0.5×", holdPulseMs = 900L,
-                        description = stringResource(R.string.flagship_previous),
-                        touch = threeTouch,
-                    )
-                    PlayButton(
-                        shapes = shapes, unit = unit, playing = transportState.isPlaying, ended = ended,
-                        circle = false, onClick = onPlayPause, touch = threeTouch,
-                    )
-                    SkipButton(
-                        shapes = shapes, unit = unit, backwards = false,
-                        enabled = transportState.canSkipNext,
-                        onClick = playerConnection::seekToNext,
-                        onHoldStart = { holdSpeed.start(HoldFastFactor) },
-                        onHoldEnd = holdSpeed::end,
-                        holdLabel = "2×", holdPulseMs = 420L,
-                        description = stringResource(R.string.flagship_next),
-                        touch = threeTouch,
-                    )
+                // WAVORA Liquid Glass transport surface. The flagship row is a separate
+                // control implementation from PlayerControls, so give this layout its own
+                // glass capsule while leaving every button action and gesture untouched.
+                val glassShape = RoundedCornerShape(42.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .clip(glassShape)
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.17f),
+                                    Color.White.copy(alpha = 0.065f),
+                                    Color.White.copy(alpha = 0.12f),
+                                )
+                            ),
+                            shape = glassShape,
+                        )
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.38f),
+                                    Color.White.copy(alpha = 0.10f),
+                                    Color.White.copy(alpha = 0.25f),
+                                )
+                            ),
+                            shape = glassShape,
+                        )
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                ) {
+                    SlotRow(ThreeCentres) {
+                        SkipButton(
+                            shapes = shapes, unit = unit, backwards = true,
+                            enabled = transportState.canSkipPrevious,
+                            onClick = playerConnection::seekToPrevious,
+                            onHoldStart = { holdSpeed.start(HoldSlowFactor) },
+                            onHoldEnd = holdSpeed::end,
+                            holdLabel = "0.5×", holdPulseMs = 900L,
+                            description = stringResource(R.string.flagship_previous),
+                            touch = threeTouch,
+                        )
+                        PlayButton(
+                            shapes = shapes, unit = unit, playing = transportState.isPlaying, ended = ended,
+                            circle = false, onClick = onPlayPause, touch = threeTouch,
+                        )
+                        SkipButton(
+                            shapes = shapes, unit = unit, backwards = false,
+                            enabled = transportState.canSkipNext,
+                            onClick = playerConnection::seekToNext,
+                            onHoldStart = { holdSpeed.start(HoldFastFactor) },
+                            onHoldEnd = holdSpeed::end,
+                            holdLabel = "2×", holdPulseMs = 420L,
+                            description = stringResource(R.string.flagship_next),
+                            touch = threeTouch,
+                        )
+                    }
                 }
             }
             FlagshipTransportLayout.TEN_SECONDS, FlagshipTransportLayout.QUEUE_REPEAT -> {
