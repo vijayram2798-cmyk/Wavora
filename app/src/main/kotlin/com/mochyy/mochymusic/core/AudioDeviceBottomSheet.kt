@@ -99,6 +99,7 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -130,6 +131,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.utils.rememberEnumPreference
+import com.mochyy.mochymusic.playback.audio.BluetoothCodecWatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -170,12 +172,19 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
 
     val playerConnection = LocalPlayerConnection.current
     val service = playerConnection?.service
+    val bluetoothCodecWatcher = remember(context) { BluetoothCodecWatcher(context) }
+    val bluetoothCodecState by bluetoothCodecWatcher.state.collectAsState()
+    DisposableEffect(bluetoothCodecWatcher) {
+        bluetoothCodecWatcher.start()
+        onDispose { bluetoothCodecWatcher.stop() }
+    }
     var showDevicePopup by remember { mutableStateOf(false) }
 
     val bluetoothLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
+            bluetoothCodecWatcher.refresh()
             loadDevices(context, service?.preferredDeviceId, onSuccess = { devices ->
                 audioDevices = devices
                 isLoading = false
@@ -437,6 +446,8 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
                             }
                         }
 
+                        BluetoothLinkCard(state = bluetoothCodecState)
+
                         androidx.compose.animation.AnimatedVisibility(
                             visible = hasBluetooth && showDevicePopup,
                             enter = androidx.compose.animation.expandVertically(
@@ -613,6 +624,68 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BluetoothLinkCard(state: BluetoothCodecWatcher.State) {
+    val details = when (state) {
+        BluetoothCodecWatcher.State.None -> null
+        is BluetoothCodecWatcher.State.NeedsPermission ->
+            "Allow Nearby devices permission to read the negotiated Bluetooth codec."
+        is BluetoothCodecWatcher.State.LeAudio ->
+            "${state.device} · Bluetooth LE Audio (codec details managed by Android)"
+        is BluetoothCodecWatcher.State.Unknown ->
+            "${state.device} · codec details unavailable on this device"
+        is BluetoothCodecWatcher.State.Known -> buildString {
+            append(state.device)
+            append(" · ")
+            append(state.codec.name)
+            val linkDetails = listOfNotNull(
+                state.codec.sampleRate?.takeIf { it > 0 }?.let {
+                    String.format(java.util.Locale.US, "%.1f kHz", it / 1000f)
+                },
+                state.codec.bits?.takeIf { it > 0 }?.let { "$it-bit" },
+            )
+            if (linkDetails.isNotEmpty()) {
+                append(" · ")
+                append(linkDetails.joinToString(" / "))
+            }
+            state.codec.ldac?.let { quality ->
+                append(" · LDAC ")
+                append(quality.name.lowercase().replaceFirstChar { it.uppercase() })
+                quality.kbps?.let { append(" ($it kbps)") }
+            }
+            if (state.codec.lossless) append(" · lossless-capable link")
+            state.codec.better?.let { append(" · also supported: $it") }
+        }
+    } ?: return
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "Bluetooth link",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = details,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "Shows the negotiated Bluetooth link, not the source file's audio quality.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
