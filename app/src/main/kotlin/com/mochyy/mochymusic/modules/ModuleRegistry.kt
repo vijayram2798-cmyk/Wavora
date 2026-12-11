@@ -186,11 +186,6 @@ class ModuleRegistry @Inject constructor(
         id == JioSaavnModule.Id,
 )
 
-fun setEnabled(id: String, enabled: Boolean) {
-    prefs.edit {
-        putBoolean("enabled_$id", enabled)
-    }
-}
 
     fun hasAcknowledgedScriptWarning(id: String): Boolean = prefs.getBoolean("script_warn_ack_$id", false)
 
