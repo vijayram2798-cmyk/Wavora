@@ -73,9 +73,12 @@ private fun formatCard(c: Context, input: StatsInput): StatCard {
     val d = input.details
     val codec = input.facts?.codec ?: StreamFacts.codecOf(d.sampleMime, d.codecs)
     val lossless = codec in LosslessCodecs
-    val sampleRate = d.sampleRate ?: input.facts?.sampleRate ?: input.youtubeFormat?.sampleRate
-    val fileSize = d.fileSizeBytes ?: input.youtubeFormat?.contentLength?.takeIf { it > 0 }
-    val statedBitrate = d.bitrate ?: input.youtubeFormat?.bitrate?.takeIf { it > 0 }
+    // The YouTube format entity is provider-specific. Never use it to fill gaps in a
+    // module stream's metadata: that would report another provider's bitrate, size or rate.
+    val youtubeFormat = input.youtubeFormat.takeUnless { input.facts?.fromModule == true }
+    val sampleRate = d.sampleRate ?: input.facts?.sampleRate ?: youtubeFormat?.sampleRate
+    val fileSize = d.fileSizeBytes ?: youtubeFormat?.contentLength?.takeIf { it > 0 }
+    val statedBitrate = d.bitrate ?: youtubeFormat?.bitrate?.takeIf { it > 0 }
     // a flac file says nothing of its bitrate: its size over its length does
     val averageBitrate = if (statedBitrate == null && fileSize != null && input.durationMs > 0) {
         (fileSize * 8_000 / input.durationMs).toInt()
@@ -91,7 +94,7 @@ private fun formatCard(c: Context, input: StatsInput): StatCard {
             c.t(R.string.pc_stat_media_id) to input.mediaId,
             input.from?.matchedId?.let { c.t(R.string.pc_stat_matched_as) to "${input.from.name} #$it" },
             c.t(R.string.pc_stat_volume) to "${(input.playerVolume * 100).roundToInt()}%",
-            input.youtubeFormat?.loudnessDb?.let { c.t(R.string.pc_stat_loudness) to String.format(Locale.US, "%+.1f dB", it) },
+            youtubeFormat?.loudnessDb?.let { c.t(R.string.pc_stat_loudness) to String.format(Locale.US, "%+.1f dB", it) },
             fileSize?.let { c.t(R.string.pc_stat_file_size) to megabytes(it) },
         ),
     )

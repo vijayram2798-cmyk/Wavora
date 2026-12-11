@@ -103,8 +103,9 @@ class SourceModules @Inject constructor(
     fun isUsable(id: String): Boolean = isEnabled(id) &&
         (id == YouTubeId || module(id)?.accountState() is AccountState.SignedIn)
 
-    /** whether [id] can give a download: youtube always, since downloads have always fallen back to it, a module when on and signed in */
-    fun isUsableForDownload(id: String): Boolean = id == YouTubeId || isUsable(id)
+    /** a provider can give a download only while its switch is on; modules must also be signed in */
+    fun isUsableForDownload(id: String): Boolean =
+        isEnabled(id) && (id == YouTubeId || module(id)?.accountState() is AccountState.SignedIn)
 
     fun nameOf(id: String): String = if (id == YouTubeId) "YouTube Music" else module(id)?.info?.name ?: id
 

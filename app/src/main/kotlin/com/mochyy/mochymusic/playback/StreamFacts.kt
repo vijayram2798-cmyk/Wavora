@@ -24,12 +24,21 @@ data class StreamFacts(
      * stream; without one (lossless files, modules) the sample rate stands in: "FLAC · 44.1 kHz".
      */
     fun describe(youtubeFormat: FormatEntity?): String? {
-        val kbps = youtubeFormat?.bitrate?.takeIf { it > 0 }?.let { "${(it + 500) / 1000} kbps" }
-        val rate = sampleRate?.let { String.format(java.util.Locale.US, "%.1f kHz", it / 1000f) }
+        // A YouTube format record belongs only to YouTube. Reusing it for a module stream can
+        // display the wrong bitrate beside the codec that is actually playing.
+        val sourceFormat = youtubeFormat.takeUnless { fromModule }
+        val kbps = sourceFormat?.bitrate?.takeIf { it > 0 }?.let { "${(it + 500) / 1000} kbps" }
+        val rate = sampleRate?.takeIf { it > 0 }?.let {
+            String.format(java.util.Locale.US, "%.1f kHz", it / 1000f)
+        }
         return listOfNotNull(codec, kbps ?: rate).joinToString(" · ").ifEmpty { null }
     }
 
     companion object {
+        /** Hi-res requires both an above-CD sample rate and more than 16 bits per sample. */
+        fun isHiResLossless(sampleRate: Int?, bitDepth: Int?): Boolean =
+            sampleRate != null && sampleRate >= 48_000 && bitDepth != null && bitDepth > 16
+
         /** the badge's names for a decoder format */
         fun codecOf(mimeType: String?, codecs: String? = null): String? {
             val mime = mimeType?.lowercase().orEmpty()
