@@ -26,7 +26,9 @@ fun AudioFormatBadge(
     height: Dp,
     modifier: Modifier = Modifier,
     audioQuality: AudioQuality = AudioQuality.AUTO,
-    fallbackId: String? = null
+    fallbackId: String? = null,
+    /** Only pass this when the source metadata or decoder has verified the original bit depth. */
+    sourceBitDepth: Int? = null,
 ) {
     val mimeType = format?.mimeType?.lowercase() ?: ""
     val codecs = format?.codecs?.lowercase() ?: ""
@@ -36,13 +38,18 @@ fun AudioFormatBadge(
 
     val iconRes = when {
         mimeType.contains("flac") || mimeType.contains("alac") || ext == "flac" || ext == "alac" -> {
-            val sampleRate = format?.sampleRate ?: 0
-            if (sampleRate >= 48000) R.drawable.hi_res_flac else R.drawable.flac
+            if (com.mochyy.mochymusic.playback.StreamFacts.isHiResLossless(format?.sampleRate, sourceBitDepth)) {
+                R.drawable.hi_res_flac
+            } else {
+                // Sample rate alone cannot prove hi-res: 48 kHz / 16-bit is still CD-depth lossless.
+                R.drawable.flac
+            }
         }
         mimeType.contains("mp4") || mimeType.contains("aac") || codecs.contains("aac") || ext == "m4a" || ext == "aac" -> R.drawable.aac
         codecs.contains("opus") || mimeType.contains("webm") || ext == "webm" || ext == "opus" -> R.drawable.low_res_mp3
         mimeType.contains("mp3") || mimeType.contains("mpeg") || ext == "mp3" -> R.drawable.low_res_mp3
-        codecs.contains("ac-3") || codecs.contains("ec-3") -> R.drawable.dolby
+        mimeType.contains("e-ac3-joc") || codecs.contains("ec+3") ||
+            codecs.contains("ac-3") || codecs.contains("ec-3") -> R.drawable.dolby
         else -> R.drawable.low_res_mp3
     }
     val contentColor = if (tint == Color.Unspecified) Color.White else tint
