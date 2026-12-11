@@ -179,7 +179,18 @@ class ModuleRegistry @Inject constructor(
 
     fun all(): List<MochyModule> = modules.map { it.first }
 
-    fun isEnabled(id: String): Boolean = prefs.getBoolean("enabled_$id", id == SourceModules.YouTubeId)
+    fun isEnabled(id: String): Boolean = prefs.getBoolean(
+    "enabled_$id",
+    id == SourceModules.YouTubeId ||
+        id == MonochromeModule.Id ||
+        id == JioSaavnModule.Id,
+)
+
+fun setEnabled(id: String, enabled: Boolean) {
+    prefs.edit {
+        putBoolean("enabled_$id", enabled)
+    }
+}
 
     fun hasAcknowledgedScriptWarning(id: String): Boolean = prefs.getBoolean("script_warn_ack_$id", false)
 
