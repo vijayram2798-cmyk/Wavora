@@ -188,6 +188,35 @@ fun FlagshipTransportRow(
                 val skipUnit = unit
                 val circle = (unit * TenCircle).coerceAtMost(maxWidth * 0.19f)
                 val playPad = minOf(if (compact) 6.dp else 14.dp, maxWidth * 0.025f)
+                val glassShape = RoundedCornerShape(42.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .clip(glassShape)
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.17f),
+                                    Color.White.copy(alpha = 0.065f),
+                                    Color.White.copy(alpha = 0.12f),
+                                )
+                            ),
+                            shape = glassShape,
+                        )
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.38f),
+                                    Color.White.copy(alpha = 0.10f),
+                                    Color.White.copy(alpha = 0.25f),
+                                )
+                            ),
+                            shape = glassShape,
+                        )
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                ) {
                 SlotRow(TenCentres) {
                     if (layout == FlagshipTransportLayout.TEN_SECONDS) {
                         TenSecondsButton(
@@ -253,6 +282,7 @@ fun FlagshipTransportRow(
                             touch = fiveOuterTouch,
                         )
                     }
+                }
                 }
             }
         }
